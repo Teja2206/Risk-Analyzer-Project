@@ -69,22 +69,38 @@ def infer_clause_type(text):
 
 def extract_text_from_file(file_storage):
     filename = file_storage.filename.lower()
-    stream = io.BytesIO(file_storage.read())
+    
+    # Read bytes and reset pointer
+    file_bytes = file_storage.read()
+    if not file_bytes:
+        raise ValueError("Uploaded file is empty.")
+        
+    stream = io.BytesIO(file_bytes)
+    stream.seek(0)  # Reset pointer to start of stream
 
+    text = ""
     if filename.endswith(".pdf"):
         reader = PdfReader(stream)
-        text = "\n".join([page.extract_text() or "" for page in reader.pages])
+        text_pages = []
+        for page in reader.pages:
+            extracted = page.extract_text()
+            if extracted:
+                text_pages.append(extracted)
+        text = "\n".join(text_pages)
+        
     elif filename.endswith(".docx"):
         doc = docx.Document(stream)
-        text = "\n".join([p.text for p in doc.paragraphs])
+        text = "\n".join([p.text for p in doc.paragraphs if p.text.strip()])
+        
     elif filename.endswith(".txt"):
         text = stream.getvalue().decode("utf-8", errors="ignore")
     else:
         raise ValueError("Unsupported file type. Upload .pdf, .docx, or .txt")
 
-    # Split into discrete clauses (paragraphs with > 25 characters)
+    # Clean up whitespace
     raw_blocks = re.split(r"\n\s*\n+", text)
-    clauses = [b.strip().replace("\n", " ") for b in raw_blocks if len(b.strip()) > 25]
+    clauses = [b.strip().replace("\n", " ") for b in raw_blocks if len(b.strip()) > 15]
+    
     return clauses
 
 
