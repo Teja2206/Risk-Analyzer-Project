@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Risk Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080c14;
+            --card-bg: rgba(18, 26, 43, 0.85);
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --risk-high: #ef4444;
+            --risk-medium: #f59e0b;
+            --risk-low: #10b981;
+            --active-color: #6366f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Orbs */
+        .bg-orb {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: 0;
+            animation: floatOrb 12s infinite ease-in-out alternate;
+        }
+        .orb-1 { background: #6366f1; top: -100px; left: -100px; }
+        .orb-2 { background: #a855f7; bottom: -100px; right: -100px; animation-delay: -6s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 30px) scale(1.1); }
+            100% { transform: translate(-20px, 50px) scale(0.95); }
+        }
+
+        /* 3-Column Layout: Left Widgets | Main Card | Right Widgets */
+        .main-wrapper {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            width: 100%;
+            max-width: 1400px;
+            z-index: 1;
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 260px;
+            flex-shrink: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            flex-grow: 1;
+        }
+
+        /* Meaningful Animated Side Widgets */
+        .status-widget {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-widget:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .status-widget h4 {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-widget p {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .widget-svg-container {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SVG Animations */
+        .radar-sweep {
+            transform-origin: 50px 50px;
+            animation: radarRotate 4s linear infinite;
+        }
+        @keyframes radarRotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .gauge-needle {
+            transform-origin: 50px 50px;
+            transform: rotate(-45deg);
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .laser-beam {
+            animation: laserMove 2.5s ease-in-out infinite alternate;
+        }
+        @keyframes laserMove {
+            0% { transform: translateY(0); opacity: 0.3; }
+            100% { transform: translateY(35px); opacity: 1; }
+        }
+
+        .shield-pulse {
+            animation: shieldFloat 3s ease-in-out infinite;
+        }
+        @keyframes shieldFloat {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--active-color)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 16px var(--active-color)); }
+        }
+
+        header { text-align: center; margin-bottom: 24px; }
+        header .badge-tag {
+            display: inline-block;
+            padding: 5px 14px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            color: #a5b4fc;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .tab-btn.active { color: #fff; background: rgba(99, 102, 241, 0.2); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(8, 12, 20, 0.8);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+        textarea { height: 110px; resize: vertical; }
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .dropzone {
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: 14px;
+            padding: 35px 20px;
+            text-align: center;
+            background: rgba(8, 12, 20, 0.4);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .dropzone:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.08); }
+        .dropzone p { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--primary-glow);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .btn-submit.analyzing {
+            background: linear-gradient(90deg, #4f46e5, #a855f7, #ec4899, #4f46e5);
+            background-size: 300% 300%;
+            animation: scanLaser 1.8s ease infinite;
+            cursor: not-allowed;
+        }
+        @keyframes scanLaser {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Result Entry Animations */
+        .result-box {
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 16px;
+            background: rgba(8, 12, 20, 0.7);
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .result-box.active {
+            display: block;
+            animation: slideUpResult 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUpResult {
+            0% { opacity: 0; transform: translateY(30px) scale(0.96); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-HIGH {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--risk-high);
+            border: 1px solid var(--risk-high);
+            animation: pulseHigh 1.8s infinite ease-in-out;
+        }
+        .badge-MEDIUM {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--risk-medium);
+            border: 1px solid var(--risk-medium);
+        }
+        .badge-LOW {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--risk-low);
+            border: 1px solid var(--risk-low);
+        }
+
+        @keyframes pulseHigh {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.6); }
+        }
+
+        .doc-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .summary-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+            animation: popIn 0.4s ease forwards;
+        }
+        .summary-card span { display: block; font-size: 0.75rem; color: var(--text-muted); }
+        .summary-card strong { font-size: 1.25rem; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .clause-item {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 12px;
+            animation: slideInItem 0.4s ease forwards;
+        }
+        .clause-item.HIGH { border-left-color: var(--risk-high); }
+        .clause-item.MEDIUM { border-left-color: var(--risk-medium); }
+        .clause-item.LOW { border-left-color: var(--risk-low); }
+
+        @keyframes slideInItem {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .main-wrapper { flex-direction: column; align-items: center; }
+            .side-panel { flex-direction: row; width: 100%; max-width: 780px; }
+            .status-widget { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <div class="main-wrapper">
+        
+        <!-- LEFT SIDE ANIMATED WIDGETS -->
+        <aside class="side-panel">
+            <!-- 1. AI Radar Scan Grid -->
+            <div class="status-widget" id="radarWidget">
+                <div class="widget-svg-container">
+                    <svg viewBox="0 0 100 100" width="80" height="80">
+                        <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none"/>
+                        <circle cx="50" cy="50" r="30" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none"/>
+                        <circle cx="50" cy="50" r="15" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none"/>
+                        <line x1="50" y1="6" x2="50" y2="94" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="6" y1="50" x2="94" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <!-- Radar Sweep Needle -->
+                        <g class="radar-sweep">
+                            <path d="M50 50 L50 6 A44 44 0 0 1 94 50 Z" fill="url(#radarGradient)" opacity="0.4"/>
+                            <line x1="50" y1="50" x2="94" y2="50" stroke="#6366f1" stroke-width="2" id="radarLine"/>
+                        </g>
+                        <circle cx="70" cy="35" r="3.5" fill="#6366f1" id="radarBlip">
+                            <animate attributeName="opacity" values="0.2;1;0.2" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <defs>
+                            <linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.6"/>
+                                <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h4 id="radarTitle">Telemetry Radar</h4>
+                <p id="radarDesc">Awaiting contract telemetry input stream...</p>
+            </div>
+
+            <!-- 2. Exposure Dial Gauge -->
+            <div class="status-widget" id="gaugeWidget">
+                <div class="widget-svg-container">
+                    <svg viewBox="0 0 100 70" width="85" height="60">
+                        <path d="M15 55 A40 40 0 0 1 85 55" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <path d="M15 55 A40 40 0 0 1 38 21" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <path d="M40 20 A40 40 0 0 1 60 20" stroke="#f59e0b" stroke-width="8" fill="none"/>
+                        <path d="M62 21 A40 40 0 0 1 85 55" stroke="#ef4444" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <!-- Gauge Indicator Needle -->
+                        <g id="gaugeNeedleGroup" class="gauge-needle">
+                            <line x1="50" y1="50" x2="50" y2="20" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="50" cy="50" r="5" fill="#ffffff"/>
+                        </g>
+                    </svg>
+                </div>
+                <h4 id="gaugeTitle">Exposure Level</h4>
+                <p id="gaugeDesc">Neutral Index (0.00)</p>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTAINER -->
+        <main class="container">
+            <header>
+                <span class="badge-tag">AI Legal Intelligence</span>
+                <h1>Contract Risk Analyzer</h1>
+            </header>
+
+            <div class="glass-card">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('file')">📄 Upload Document (.pdf, .docx, .txt)</button>
+                    <button class="tab-btn" onclick="switchTab('manual')">✍️ Single Clause Input</button>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div id="fileTab" class="tab-content active">
+                    <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+                        <strong id="fileLabel">Click to browse or drop document here</strong>
+                        <p>Supported: PDF, DOCX, or Plain Text contracts</p>
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.txt" style="display:none" onchange="updateFileName(this)">
+                    </div>
+                </div>
+
+                <!-- Manual Input Tab -->
+                <div id="manualTab" class="tab-content">
+                    <div class="form-group">
+                        <label for="clauseType">Clause Type</label>
+                        <input type="text" id="clauseType" placeholder="e.g. Indemnification, Termination">
+                    </div>
+                    <div class="form-group">
+                        <label for="clauseText">Clause Text</label>
+                        <textarea id="clauseText" placeholder="Paste clause text here..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn-submit" id="analyzeBtn" onclick="runAnalysis()">Analyze Contract</button>
+
+                <!-- Results Output -->
+                <div id="resultBox" class="result-box"></div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDE ANIMATED WIDGETS -->
+        <aside class="side-panel">
+            <!-- 3. Legal Guardian Shield -->
+            <div class="status-widget" id="shieldWidget">
+                <div class="widget-svg-container">
+                    <svg viewBox="0 0 100 100" width="80" height="80" class="shield-pulse">
+                        <path id="shieldPath" d="M50 12 L78 22 C78 52 50 82 50 82 C50 82 22 52 22 22 Z" fill="rgba(99, 102, 241, 0.15)" stroke="#6366f1" stroke-width="3"/>
+                        <path id="shieldSymbol" d="M42 46 L48 52 L60 38" stroke="#6366f1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                </div>
+                <h4 id="shieldTitle">Legal Shield</h4>
+                <p id="shieldDesc">Standby Protection Mode</p>
+            </div>
+
+            <!-- 4. Neural Document Scanner -->
+            <div class="status-widget" id="scanWidget">
+                <div class="widget-svg-container">
+                    <svg viewBox="0 0 100 100" width="80" height="80">
+                        <rect x="25" y="15" width="50" height="70" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                        <line x1="34" y1="30" x2="66" y2="30" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="34" y1="42" x2="66" y2="42" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="34" y1="54" x2="55" y2="54" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Neural Laser Scan -->
+                        <g class="laser-beam">
+                            <line x1="20" y1="26" x2="80" y2="26" stroke="#6366f1" stroke-width="2.5" id="laserStroke"/>
+                        </g>
+                    </svg>
+                </div>
+                <h4 id="scanTitle">Neural Parser</h4>
+                <p id="scanDesc">Engine ready for inspection</p>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        let currentMode = 'file';
+
+        function switchTab(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0 && mode === 'file') || (i === 1 && mode === 'manual')));
+            document.getElementById('fileTab').classList.toggle('active', mode === 'file');
+            document.getElementById('manualTab').classList.toggle('active', mode === 'manual');
+        }
+
+        function updateFileName(input) {
+            if (input.files.length > 0) {
+                document.getElementById('fileLabel').innerText = "Selected: " + input.files[0].name;
+            }
+        }
+
+        // Updates side widgets with contextual animations & dynamic colors
+        function updateSideAnimations(riskLevel) {
+            const needle = document.getElementById('gaugeNeedleGroup');
+            const radarBlip = document.getElementById('radarBlip');
+            const radarLine = document.getElementById('radarLine');
+            const laserStroke = document.getElementById('laserStroke');
+            const shieldPath = document.getElementById('shieldPath');
+            const shieldSymbol = document.getElementById('shieldSymbol');
+
+            if (riskLevel === 'HIGH') {
+                document.documentElement.style.setProperty('--active-color', '#ef4444');
+                needle.style.transform = "rotate(45deg)"; // High Risk Red Zone
+                radarBlip.setAttribute('fill', '#ef4444');
+                radarLine.setAttribute('stroke', '#ef4444');
+                laserStroke.setAttribute('stroke', '#ef4444');
+                shieldPath.setAttribute('stroke', '#ef4444');
+                shieldPath.setAttribute('fill', 'rgba(239, 68, 68, 0.2)');
+                shieldSymbol.setAttribute('d', 'M40 38 L60 58 M60 38 L40 58'); // 'X' alert icon
+                shieldSymbol.setAttribute('stroke', '#ef4444');
+
+                document.getElementById('radarTitle').innerText = "Critical Hazards";
+                document.getElementById('radarDesc').innerText = "Detected strict terms & uncapped liabilities.";
+                document.getElementById('gaugeTitle').innerText = "High Exposure";
+                document.getElementById('gaugeDesc').innerText = "Dial Peak: Action Required";
+                document.getElementById('shieldTitle').innerText = "Breached Shield";
+                document.getElementById('shieldDesc').innerText = "Significant exposure detected.";
+                document.getElementById('scanTitle').innerText = "Critical Flaws";
+                document.getElementById('scanDesc').innerText = "Adverse conditions isolated.";
+
+            } else if (riskLevel === 'MEDIUM') {
+                document.documentElement.style.setProperty('--active-color', '#f59e0b');
+                needle.style.transform = "rotate(0deg)"; // Center Amber Zone
+                radarBlip.setAttribute('fill', '#f59e0b');
+                radarLine.setAttribute('stroke', '#f59e0b');
+                laserStroke.setAttribute('stroke', '#f59e0b');
+                shieldPath.setAttribute('stroke', '#f59e0b');
+                shieldPath.setAttribute('fill', 'rgba(245, 158, 11, 0.2)');
+                shieldSymbol.setAttribute('d', 'M50 36 L50 50 M50 58 L50 60'); // '!' warning icon
+                shieldSymbol.setAttribute('stroke', '#f59e0b');
+
+                document.getElementById('radarTitle').innerText = "Moderate Advisory";
+                document.getElementById('radarDesc').innerText = "Clauses carry standard obligations.";
+                document.getElementById('gaugeTitle').innerText = "Moderate Risk";
+                document.getElementById('gaugeDesc').innerText = "Dial Center: Review Notices";
+                document.getElementById('shieldTitle').innerText = "Caution Shield";
+                document.getElementById('shieldDesc').innerText = "Review indemnities & caps.";
+                document.getElementById('scanTitle').innerText = "Flagged Terms";
+                document.getElementById('scanDesc').innerText = "Standard obligations tagged.";
+
+            } else {
+                document.documentElement.style.setProperty('--active-color', '#10b981');
+                needle.style.transform = "rotate(-45deg)"; // Safe Green Zone
+                radarBlip.setAttribute('fill', '#10b981');
+                radarLine.setAttribute('stroke', '#10b981');
+                laserStroke.setAttribute('stroke', '#10b981');
+                shieldPath.setAttribute('stroke', '#10b981');
+                shieldPath.setAttribute('fill', 'rgba(16, 185, 129, 0.2)');
+                shieldSymbol.setAttribute('d', 'M40 48 L47 55 L62 38'); // Checkmark icon
+                shieldSymbol.setAttribute('stroke', '#10b981');
+
+                document.getElementById('radarTitle').innerText = "Clear Vector";
+                document.getElementById('radarDesc').innerText = "No liability spikes detected.";
+                document.getElementById('gaugeTitle').innerText = "Low Exposure";
+                document.getElementById('gaugeDesc').innerText = "Dial Base: Standard Terms";
+                document.getElementById('shieldTitle').innerText = "Secured Shield";
+                document.getElementById('shieldDesc').innerText = "Compliant contractual terms.";
+                document.getElementById('scanTitle').innerText = "Healthy Scan";
+                document.getElementById('scanDesc').innerText = "Minimal liability detected.";
+            }
+        }
+
+        async function runAnalysis() {
+            const btn = document.getElementById('analyzeBtn');
+            const resultBox = document.getElementById('resultBox');
+            const formData = new FormData();
+
+            if (currentMode === 'file') {
+                const fileInput = document.getElementById('fileInput');
+                if (!fileInput.files[0]) {
+                    alert("Please select a file first.");
+                    return;
+                }
+                formData.append('file', fileInput.files[0]);
+            } else {
+                const clauseType = document.getElementById('clauseType').value.trim();
+                const clauseText = document.getElementById('clauseText').value.trim();
+                if (!clauseType || !clauseText) {
+                    alert("Please provide both clause type and clause text.");
+                    return;
+                }
+                formData.append('clause_type', clauseType);
+                formData.append('clause_text', clauseText);
+            }
+
+            btn.innerText = "⚡ Analyzing Risk Vectors...";
+            btn.classList.add('analyzing');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/analyze', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (!data.success) {
+                    alert("Analysis error: " + data.error);
+                    return;
+                }
+
+                const finalRisk = data.mode === 'single' ? data.risk_level : data.overall_risk;
+                updateSideAnimations(finalRisk);
+
+                if (data.mode === 'single') {
+                    resultBox.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <strong style="color:#a5b4fc; font-size:1.05rem;">Category: ${data.clause_type}</strong>
+                            <span class="badge badge-${data.risk_level}">${data.risk_level} RISK</span>
+                        </div>
+                        <p style="color:#cbd5e1; font-size:0.95rem; line-height:1.6;">${data.recommendation}</p>
+                    `;
+                } else {
+                    let summaryHTML = `
+                        <div class="doc-summary">
+                            <div class="summary-card"><span>Total Clauses</span><strong>${data.total_clauses}</strong></div>
+                            <div class="summary-card"><span style="color:var(--risk-high)">High Risk</span><strong>${data.counts.HIGH}</strong></div>
+                            <div class="summary-card"><span style="color:var(--risk-medium)">Medium Risk</span><strong>${data.counts.MEDIUM}</strong></div>
+                            <div class="summary-card"><span style="color:var(--risk-low)">Low Risk</span><strong>${data.counts.LOW}</strong></div>
+                        </div>
+                        <h4 style="margin-bottom:14px; font-size:1rem; color:#cbd5e1;">Identified Clauses:</h4>
+                    `;
+
+                    data.clauses.forEach((c, idx) => {
+                        summaryHTML += `
+                            <div class="clause-item ${c.risk_level}" style="animation-delay: ${idx * 0.05}s">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                    <strong style="color:#a5b4fc">${c.clause_type}</strong>
+                                    <span class="badge badge-${c.risk_level}">${c.risk_level}</span>
+                                </div>
+                                <p style="font-size:0.86rem; color:#cbd5e1; margin-bottom:6px; line-height:1.4;">"${c.clause_text}"</p>
+                                <small style="color:var(--text-muted); font-size:0.78rem;">${c.recommendation}</small>
+                            </div>
+                        `;
+                    });
+
+                    resultBox.innerHTML = summaryHTML;
+                }
+
+                resultBox.classList.remove('active');
+                void resultBox.offsetWidth;
+                resultBox.classList.add('active');
+
+            } catch (err) {
+                alert("Server error while processing request.");
+            } finally {
+                btn.innerText = "Analyze Contract";
+                btn.classList.remove('analyzing');
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
